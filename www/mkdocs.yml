@@ -1,0 +1,140 @@
+site_name: JCloud
+site_description: 'A modern self-hosted cloud storage platform for securely managing, sharing, and organizing files.'
+site_author: 'JCloud Contributors'
+site_url: 'https://github.com/jasstej/jcloud'
+
+repo_name: 'jasstej/jcloud'
+repo_url: 'https://github.com/jasstej/jcloud'
+
+copyright: 'Copyright &copy; 2026 JCloud Contributors'
+
+theme:
+  name: material
+  language: en
+  logo: static/logo.png
+  favicon: static/favicon.png
+  palette:
+    - scheme: default
+      primary: blue
+      accent: light blue
+      toggle:
+        icon: material/lightbulb
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue
+      accent: light blue
+      toggle:
+        icon: material/lightbulb-outline
+        name: Switch to light mode
+
+  font:
+    text: Roboto
+    code: Roboto Mono
+
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.indexes
+    - navigation.top
+    - navigation.instant
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - toc.follow
+
+  icon:
+    repo: fontawesome/brands/github
+    edit: material/pencil
+    view: material/eye
+
+plugins:
+  - search:
+      separator: '[\\s\\-\\/]+'
+  - offline
+  - minify:
+      minify_html: true
+
+markdown_extensions:
+  - smarty
+  - sane_lists
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - meta
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.caret
+  - pymdownx.highlight:
+      anchor_linenums: true
+      use_pygments: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+  - callouts
+  - github-callouts
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/jasstej/jcloud
+    - icon: fontawesome/brands/docker
+      link: https://hub.docker.com/r/jasstej/jcloud
+
+nav:
+  - Home: index.md
+  - Documentation:
+    - Installation: installation.md
+    - Configuration:
+      - customization.md
+      - authentication.md
+      - command-execution.md
+    - Troubleshooting: troubleshooting.md
+    - Deployment: deployment.md
+    - Command Line Usage:
+      - cli/jcloud.md
+      - cli/jcloud-cmds.md
+      - cli/jcloud-cmds-add.md
+      - cli/jcloud-cmds-ls.md
+      - cli/jcloud-cmds-rm.md
+      - cli/jcloud-completion.md
+      - cli/jcloud-completion-bash.md
+      - cli/jcloud-completion-fish.md
+      - cli/jcloud-completion-powershell.md
+      - cli/jcloud-completion-zsh.md
+      - cli/jcloud-config.md
+      - cli/jcloud-config-cat.md
+      - cli/jcloud-config-export.md
+      - cli/jcloud-config-import.md
+      - cli/jcloud-config-init.md
+      - cli/jcloud-config-set.md
+      - cli/jcloud-hash.md
+      - cli/jcloud-rules.md
+      - cli/jcloud-rules-add.md
+      - cli/jcloud-rules-ls.md
+      - cli/jcloud-rules-rm.md
+      - cli/jcloud-users.md
+      - cli/jcloud-users-add.md
+      - cli/jcloud-users-export.md
+      - cli/jcloud-users-find.md
+      - cli/jcloud-users-import.md
+      - cli/jcloud-users-ls.md
+      - cli/jcloud-users-rm.md
+      - cli/jcloud-users-update.md
+      - cli/jcloud-version.md
+  - Contributing:
+    - Contributing: contributing.md
+    - Code of Conduct: code-of-conduct.md
+    - Security Policy: security.md
+  - Changelog: changelog.md

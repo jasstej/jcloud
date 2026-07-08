@@ -1,0 +1,37 @@
+services:
+  jcloud:
+    container_name: jcloud
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: jcloud:latest
+    restart: unless-stopped
+    networks:
+      - jcloud
+    ports:
+      - 8080:80
+    volumes:
+      - jcloud:/flux/vault
+    environment:
+      - JCLOUD_REDIS_CACHE_URL=redis://default:jcloud@redis:6379 # Use rediss:// for ssl
+
+  redis:
+    container_name: redis
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - jcloud
+    command:
+      - sh
+      - -c
+      - |
+        cat > /tmp/users.acl <<EOF
+        user default on >jcloud ~* +@all
+        EOF
+        redis-server --aclfile /tmp/users.acl
+
+networks:
+  jcloud:
+
+volumes:
+  jcloud:

@@ -85,3 +85,80 @@
   --dividerSecondary: rgba(15, 23, 42, 0.8);
 }
 
+:root.midnight {
+  --blue: #38BDF8;
+  --dark-blue: #0284C7;
+  --accent: #7DD3FC;
+  --red: #F87171;
+  --dark-red: #EF4444;
+  --moon-grey: #0F172A;
+
+  --icon-red: #F87171;
+  --icon-orange: #FB923C;
+  --icon-yellow: #FACC15;
+  --icon-green: #34D399;
+  --icon-blue: #38BDF8;
+  --icon-violet: #A78BFA;
+
+  --input-red: rgba(248, 113, 113, 0.15);
+  --input-green: rgba(52, 211, 153, 0.15);
+
+  --item-selected: white;
+
+  --action: #94A3B8;
+
+  --background: #0B0F19;
+  --surfacePrimary: rgba(15, 23, 42, 0.9);
+  --surfaceSecondary: rgba(30, 41, 59, 0.8);
+  --divider: rgba(255, 255, 255, 0.08);
+  --iconPrimary: var(--blue);
+  --iconSecondary: #FFFFFF;
+  --iconTertiary: #94A3B8;
+  --textPrimary: #94A3B8;
+  --textSecondary: #F1F5F9;
+  --hover: rgba(56, 189, 248, 0.1);
+  --borderPrimary: rgba(255, 255, 255, 0.08);
+  --borderSecondary: rgba(56, 189, 248, 0.3);
+  --dividerPrimary: rgba(15, 23, 42, 0.6);
+  --dividerSecondary: rgba(15, 23, 42, 0.8);
+}
+
+:root.amoled {
+  --blue: #818CF8;
+  --dark-blue: #6366F1;
+  --accent: #A5B4FC;
+  --red: #F87171;
+  --dark-red: #EF4444;
+  --moon-grey: #000000;
+
+  --icon-red: #F87171;
+  --icon-orange: #FB923C;
+  --icon-yellow: #FACC15;
+  --icon-green: #34D399;
+  --icon-blue: #818CF8;
+  --icon-violet: #A78BFA;
+
+  --input-red: rgba(248, 113, 113, 0.15);
+  --input-green: rgba(52, 211, 153, 0.15);
+
+  --item-selected: white;
+
+  --action: #CBD5E1;
+
+  --background: #000000;
+  --surfacePrimary: #000000;
+  --surfaceSecondary: #121212;
+  --divider: rgba(255, 255, 255, 0.12);
+  --iconPrimary: var(--blue);
+  --iconSecondary: #FFFFFF;
+  --iconTertiary: #64748B;
+  --textPrimary: #A0AEC0;
+  --textSecondary: #FFFFFF;
+  --hover: rgba(129, 140, 248, 0.15);
+  --borderPrimary: rgba(255, 255, 255, 0.15);
+  --borderSecondary: rgba(129, 140, 248, 0.4);
+  --dividerPrimary: rgba(15, 23, 42, 0.6);
+  --dividerSecondary: rgba(15, 23, 42, 0.8);
+}
+
+

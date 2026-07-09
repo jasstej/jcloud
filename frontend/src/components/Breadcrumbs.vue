@@ -5,14 +5,15 @@
       :to="base || ''"
       :aria-label="t('files.home')"
       :title="t('files.home')"
+      class="home-crumb"
     >
-      <i class="material-icons">home</i>
+      <lucide-icon name="home" size="18" />
     </component>
 
     <span v-for="(link, index) in items" :key="index">
-      <span class="chevron"
-        ><i class="material-icons">keyboard_arrow_right</i></span
-      >
+      <span class="chevron">
+        <lucide-icon name="chevron-right" size="14" />
+      </span>
       <component :is="element" :to="link.url">{{ link.name }}</component>
     </span>
   </div>
@@ -22,6 +23,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
+import LucideIcon from "@/components/LucideIcon.vue";
 
 const { t } = useI18n();
 

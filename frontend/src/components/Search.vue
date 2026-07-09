@@ -8,10 +8,10 @@
         :aria-label="closeButtonTitle"
         :title="closeButtonTitle"
       >
-        <i v-if="ongoing" class="material-icons">stop_circle</i>
-        <i v-else class="material-icons">arrow_back</i>
+        <lucide-icon v-if="ongoing" name="close" size="18" />
+        <lucide-icon v-else name="chevron-down" size="18" style="transform: rotate(90deg)" />
       </button>
-      <i v-else class="material-icons">search</i>
+      <lucide-icon v-else name="search" size="18" />
       <input
         type="text"
         @keyup.exact="keyup"
@@ -22,12 +22,13 @@
         :aria-label="$t('search.search')"
         :placeholder="$t('search.search')"
       />
-      <i
+      <lucide-icon
         v-show="ongoing"
-        class="material-icons spin"
+        name="refresh"
+        size="18"
+        class="spin"
         style="display: inline-block"
-        >autorenew
-      </i>
+      />
       <span style="margin-top: 5px" v-show="results.length > 0">
         {{ results.length }}
       </span>
@@ -39,19 +40,44 @@
           <p>{{ text }}</p>
 
           <template v-if="prompt.length === 0">
-            <div class="boxes">
-              <h3>{{ $t("search.types") }}</h3>
-              <div>
-                <div
-                  tabindex="0"
-                  v-for="(v, k) in boxes"
-                  :key="k"
-                  role="button"
-                  @click="init('type:' + k)"
-                  :aria-label="$t('search.' + v.label)"
-                >
-                  <i class="material-icons">{{ v.icon }}</i>
-                  <p>{{ $t("search." + v.label) }}</p>
+            <div class="search-filters-container">
+              <h3>Quick Filters</h3>
+              <div class="search-filters-grid">
+                <div class="filter-chip" @click="init('type:image')">
+                  <lucide-icon name="image" size="16" />
+                  <span>Images</span>
+                </div>
+                <div class="filter-chip" @click="init('type:video')">
+                  <lucide-icon name="video" size="16" />
+                  <span>Videos</span>
+                </div>
+                <div class="filter-chip" @click="init('type:doc')">
+                  <lucide-icon name="file-text" size="16" />
+                  <span>Documents</span>
+                </div>
+                <div class="filter-chip" @click="init('type:dir')">
+                  <lucide-icon name="folder" size="16" />
+                  <span>Folders</span>
+                </div>
+                <div class="filter-chip" @click="init('modified:last7days')">
+                  <lucide-icon name="clock" size="16" />
+                  <span>Recent</span>
+                </div>
+                <div class="filter-chip" @click="init('size>100MB')">
+                  <lucide-icon name="database" size="16" />
+                  <span>Size &gt; 100MB</span>
+                </div>
+                <div class="filter-chip" @click="init('type:pdf')">
+                  <lucide-icon name="file" size="16" />
+                  <span>PDF</span>
+                </div>
+                <div class="filter-chip" @click="init('type:docx')">
+                  <lucide-icon name="file-text" size="16" />
+                  <span>Word</span>
+                </div>
+                <div class="filter-chip" @click="init('type:xlsx')">
+                  <lucide-icon name="file-spreadsheet" size="16" />
+                  <span>Excel</span>
                 </div>
               </div>
             </div>
@@ -60,8 +86,8 @@
         <ul v-show="results.length > 0">
           <li v-for="(s, k) in filteredResults" :key="k">
             <router-link v-on:click="close" :to="s.url">
-              <i v-if="s.dir" class="material-icons">folder</i>
-              <i v-else class="material-icons">insert_drive_file</i>
+              <lucide-icon v-if="s.dir" name="folder" size="18" />
+              <lucide-icon v-else name="file" size="18" />
               <span>./{{ s.path }}</span>
             </router-link>
           </li>
@@ -82,13 +108,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { storeToRefs } from "pinia";
 import { StatusError } from "@/api/utils";
-
-const boxes = {
-  image: { label: "images", icon: "insert_photo" },
-  audio: { label: "music", icon: "volume_up" },
-  video: { label: "video", icon: "movie" },
-  pdf: { label: "pdf", icon: "picture_as_pdf" },
-};
+import LucideIcon from "@/components/LucideIcon.vue";
 
 const layoutStore = useLayoutStore();
 const fileStore = useFileStore();
@@ -249,3 +269,52 @@ const submit = async (event: Event) => {
   ongoing.value = false;
 };
 </script>
+
+<style scoped>
+.search-filters-container {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--divider);
+}
+
+.search-filters-container h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--textSecondary);
+  margin-top: 0;
+  margin-bottom: 0.8rem;
+}
+
+.search-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+@media (max-width: 480px) {
+  .search-filters-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--surfaceSecondary);
+  border: 1px solid var(--borderPrimary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--textSecondary);
+  transition: all var(--transition-fast);
+}
+
+.filter-chip:hover {
+  border-color: var(--borderSecondary);
+  background: var(--hover);
+  color: var(--blue);
+  transform: translateY(-1px);
+}
+</style>

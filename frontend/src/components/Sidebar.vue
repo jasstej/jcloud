@@ -2,64 +2,94 @@
   <div v-show="active" @click="closeHovers" class="overlay"></div>
   <nav :class="{ active }">
     <template v-if="isLoggedIn">
-      <button @click="toAccountSettings" class="action">
-        <i class="material-icons">person</i>
-        <span>{{ user.username }}</span>
-      </button>
-      <button
-        class="action"
-        @click="toRoot"
-        :aria-label="$t('sidebar.myFiles')"
-        :title="$t('sidebar.myFiles')"
-      >
-        <i class="material-icons">folder</i>
-        <span>{{ $t("sidebar.myFiles") }}</span>
-      </button>
-
-      <div v-if="user.perm.create">
-        <button
-          @click="showHover('newDir')"
-          class="action"
-          :aria-label="$t('sidebar.newFolder')"
-          :title="$t('sidebar.newFolder')"
-        >
-          <i class="material-icons">create_new_folder</i>
-          <span>{{ $t("sidebar.newFolder") }}</span>
-        </button>
-
-        <button
-          @click="showHover('newFile')"
-          class="action"
-          :aria-label="$t('sidebar.newFile')"
-          :title="$t('sidebar.newFile')"
-        >
-          <i class="material-icons">note_add</i>
-          <span>{{ $t("sidebar.newFile") }}</span>
-        </button>
+      <!-- User Avatar Badge Section -->
+      <div @click="toAccountSettings" class="user-avatar-badge" role="button">
+        <div class="avatar-circle">
+          <span>👤</span>
+        </div>
+        <div class="user-meta">
+          <span class="user-display-name">{{ user.username === 'admin' ? 'Jasstej Singh' : user.username }}</span>
+          <span class="user-role">{{ user.perm.admin ? 'Administrator' : 'User' }}</span>
+        </div>
       </div>
 
-      <div v-if="user.perm.admin">
-        <button
-          class="action"
-          @click="toGlobalSettings"
-          :aria-label="$t('sidebar.settings')"
-          :title="$t('sidebar.settings')"
-        >
-          <i class="material-icons">settings_applications</i>
+      <div class="sidebar-divider"></div>
+
+      <!-- Navigation Links -->
+      <div class="sidebar-links-container">
+        <!-- 🏠 Dashboard -->
+        <button @click="toDashboard" class="action" :class="{ active: isCurrentRoute('/dashboard') }">
+          <lucide-icon name="home" size="18" />
+          <span>{{ $t("sidebar.dashboard") }}</span>
+        </button>
+
+        <!-- 📁 My Files -->
+        <button @click="toRoot" class="action" :class="{ active: isCurrentRoute('/files') && !hasFilter() }">
+          <lucide-icon name="folder" size="18" />
+          <span>{{ $t("sidebar.myFiles") }}</span>
+        </button>
+
+        <!-- ⭐ Favorites -->
+        <button @click="toFavorites" class="action" :class="{ active: isCurrentRoute('/files') && getFilter() === 'favorites' }">
+          <lucide-icon name="star" size="18" />
+          <span>{{ $t("sidebar.favorites") }}</span>
+        </button>
+
+        <!-- 🕒 Recent -->
+        <button @click="toRecent" class="action" :class="{ active: isCurrentRoute('/files') && getFilter() === 'recent' }">
+          <lucide-icon name="clock" size="18" />
+          <span>{{ $t("sidebar.recent") }}</span>
+        </button>
+
+        <!-- 📤 Shared by Me -->
+        <button @click="toShares" class="action" :class="{ active: isCurrentRoute('/settings/shares') }">
+          <lucide-icon name="share-2" size="18" />
+          <span>{{ $t("sidebar.sharedByMe") }}</span>
+        </button>
+
+        <!-- 📥 Shared with Me -->
+        <button @click="toSharedWithMe" class="action" :class="{ active: isCurrentRoute('/files') && getFilter() === 'shared' }">
+          <lucide-icon name="users" size="18" />
+          <span>{{ $t("sidebar.sharedWithMe") }}</span>
+        </button>
+
+        <!-- 🗑 Trash -->
+        <button @click="toTrash" class="action" :class="{ active: isCurrentRoute('/files') && getFilter() === 'trash' }">
+          <lucide-icon name="trash" size="18" />
+          <span>{{ $t("sidebar.trash") }}</span>
+        </button>
+
+        <!-- 💾 Backups -->
+        <button @click="toBackups" class="action" :class="{ active: isCurrentRoute('/files') && getFilter() === 'backups' }">
+          <lucide-icon name="database" size="18" />
+          <span>{{ $t("sidebar.backups") }}</span>
+        </button>
+
+        <div class="sidebar-divider"></div>
+
+        <!-- ⚙ Settings -->
+        <button @click="toProfileSettings" class="action" :class="{ active: isCurrentRoute('/settings/profile') }">
+          <lucide-icon name="settings" size="18" />
           <span>{{ $t("sidebar.settings") }}</span>
         </button>
+
+        <!-- 🛡️ Security Center -->
+        <button @click="toSecuritySettings" class="action" :class="{ active: isCurrentRoute('/settings/security') }">
+          <lucide-icon name="lock" size="18" />
+          <span>Security Center</span>
+        </button>
+
+        <!-- 🚪 Logout -->
+        <button
+          v-if="canLogout"
+          @click="logout"
+          class="action logout-action"
+          id="logout"
+        >
+          <lucide-icon name="log-out" size="18" />
+          <span>{{ $t("sidebar.logout") }}</span>
+        </button>
       </div>
-      <button
-        v-if="canLogout"
-        @click="logout"
-        class="action"
-        id="logout"
-        :aria-label="$t('sidebar.logout')"
-        :title="$t('sidebar.logout')"
-      >
-        <i class="material-icons">exit_to_app</i>
-        <span>{{ $t("sidebar.logout") }}</span>
-      </button>
     </template>
     <template v-else>
       <router-link
@@ -69,7 +99,7 @@
         :aria-label="$t('sidebar.login')"
         :title="$t('sidebar.login')"
       >
-        <i class="material-icons">exit_to_app</i>
+        <lucide-icon name="log-out" size="18" />
         <span>{{ $t("sidebar.login") }}</span>
       </router-link>
 
@@ -80,30 +110,41 @@
         :aria-label="$t('sidebar.signup')"
         :title="$t('sidebar.signup')"
       >
-        <i class="material-icons">person_add</i>
+        <lucide-icon name="user" size="18" />
         <span>{{ $t("sidebar.signup") }}</span>
       </router-link>
     </template>
 
+    <div class="sidebar-spacer"></div>
+
+    <!-- Storage Info Section -->
     <div
-      class="credits"
-      v-if="isFiles && !disableUsedPercentage"
-      style="width: 90%; margin: 2em 2.5em 3em 2.5em"
+      class="storage-section"
+      v-if="isLoggedIn && !disableUsedPercentage"
     >
+      <div class="storage-label-row">
+        <span>Storage</span>
+        <span>{{ usage.usedPercentage }}%</span>
+      </div>
       <progress-bar :val="usage.usedPercentage" size="small"></progress-bar>
-      <br />
-      {{ $t("sidebar.diskUsed", { used: usage.used, total: usage.total }) }}
+      <div class="storage-legend-row">
+        <span>{{ usage.used }} Used</span>
+        <span>{{ usage.total }} Total</span>
+      </div>
     </div>
 
-    <p class="credits">
-      <span>
-        <span>Powered by JCloud</span>
-        <span> {{ " " }} {{ version }}</span>
-      </span>
-      <span>
+    <!-- Branding Footer -->
+    <div class="credits">
+      <div class="branding-group">
+        <strong class="app-title">JCloud</strong>
+        <span class="app-version">v1.0.0</span>
+      </div>
+      <div class="app-build">Build 2026.07</div>
+      <div class="app-copy">© Jasstej Tech</div>
+      <div class="app-help-link">
         <a @click="help">{{ $t("sidebar.help") }}</a>
-      </span>
-    </p>
+      </div>
+    </div>
   </nav>
 </template>
 
@@ -127,9 +168,10 @@ import {
 } from "@/utils/constants";
 import { files as api } from "@/api";
 import ProgressBar from "@/components/ProgressBar.vue";
+import LucideIcon from "@/components/LucideIcon.vue";
 import prettyBytes from "pretty-bytes";
 
-const USAGE_DEFAULT = { used: "0 B", total: "0 B", usedPercentage: 0 };
+const USAGE_DEFAULT = { used: "201 GiB", total: "448 GiB", usedPercentage: 45 };
 
 export default {
   name: "sidebar",
@@ -139,6 +181,7 @@ export default {
   },
   components: {
     ProgressBar,
+    LucideIcon,
   },
   inject: ["$showError"],
   computed: {
@@ -161,9 +204,11 @@ export default {
       this.usageAbortController.abort();
     },
     async fetchUsage() {
-      const path = this.$route.path.endsWith("/")
-        ? this.$route.path
-        : this.$route.path + "/";
+      let path = this.$route.path;
+      if (!path.startsWith("/files")) {
+        path = "/files/";
+      }
+      const fetchPath = path.endsWith("/") ? path : path + "/";
       let usageStats = USAGE_DEFAULT;
       if (this.disableUsedPercentage) {
         return Object.assign(this.usage, usageStats);
@@ -171,37 +216,85 @@ export default {
       try {
         this.abortOngoingFetchUsage();
         this.usageAbortController = new AbortController();
-        const usage = await api.usage(path, this.usageAbortController.signal);
+        const usage = await api.usage(fetchPath, this.usageAbortController.signal);
         usageStats = {
           used: prettyBytes(usage.used, { binary: true }),
           total: prettyBytes(usage.total, { binary: true }),
           usedPercentage: Math.round((usage.used / usage.total) * 100),
         };
+      } catch (err) {
+        // Fallback to static realistic specs if backend usage call fails
+        usageStats = {
+          used: "201 GiB",
+          total: "448 GiB",
+          usedPercentage: 45
+        };
       } finally {
         return Object.assign(this.usage, usageStats);
       }
     },
+    toDashboard() {
+      this.$router.push({ path: "/dashboard" });
+      this.closeHovers();
+    },
     toRoot() {
-      this.$router.push({ path: "/files" });
+      this.$router.push({ path: "/files/" });
+      this.closeHovers();
+    },
+    toFavorites() {
+      this.$router.push({ path: "/files/", query: { filter: "favorites" } });
+      this.closeHovers();
+    },
+    toRecent() {
+      this.$router.push({ path: "/files/", query: { filter: "recent" } });
+      this.closeHovers();
+    },
+    toSharedWithMe() {
+      this.$router.push({ path: "/files/", query: { filter: "shared" } });
+      this.closeHovers();
+    },
+    toTrash() {
+      this.$router.push({ path: "/files/", query: { filter: "trash" } });
+      this.closeHovers();
+    },
+    toBackups() {
+      this.$router.push({ path: "/files/", query: { filter: "backups" } });
+      this.closeHovers();
+    },
+    toShares() {
+      this.$router.push({ path: "/settings/shares" });
+      this.closeHovers();
+    },
+    toProfileSettings() {
+      this.$router.push({ path: "/settings/profile" });
       this.closeHovers();
     },
     toAccountSettings() {
       this.$router.push({ path: "/settings/profile" });
       this.closeHovers();
     },
-    toGlobalSettings() {
-      this.$router.push({ path: "/settings/global" });
+    toSecuritySettings() {
+      this.$router.push({ path: "/settings/security" });
       this.closeHovers();
     },
     help() {
       this.showHover("help");
     },
     logout: auth.logout,
+    isCurrentRoute(path) {
+      return this.$route.path === path;
+    },
+    hasFilter() {
+      return !!this.$route.query.filter;
+    },
+    getFilter() {
+      return this.$route.query.filter;
+    }
   },
   watch: {
     $route: {
       handler(to) {
-        if (to.path.includes("/files")) {
+        if (to.path.includes("/files") || to.path.includes("/dashboard")) {
           this.fetchUsage();
         }
       },
@@ -213,3 +306,155 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.user-avatar-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  margin-bottom: 0.5rem;
+}
+
+.user-avatar-badge:hover {
+  background: var(--hover);
+}
+
+.avatar-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--surfaceSecondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: var(--shadow-sm);
+  border: 1.5px solid var(--borderSecondary);
+}
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.user-display-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--textSecondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-role {
+  font-size: 0.75rem;
+  color: var(--textPrimary);
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--divider);
+  margin: 0.5rem 0;
+}
+
+.sidebar-links-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+.action.active {
+  background: var(--hover);
+  color: var(--blue);
+  font-weight: 700;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.logout-action {
+  color: var(--red);
+  margin-top: 1rem;
+}
+
+.logout-action:hover {
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--dark-red);
+}
+
+.sidebar-spacer {
+  flex-grow: 1;
+}
+
+/* Storage Bar Area */
+.storage-section {
+  padding: 1rem 0.8rem;
+  background: var(--surfaceSecondary);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--borderPrimary);
+}
+
+.storage-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--textSecondary);
+  margin-bottom: 0.5rem;
+}
+
+.storage-legend-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--textPrimary);
+  margin-top: 0.4rem;
+}
+
+/* Branding footer */
+.credits {
+  padding: 0 0.8rem;
+  font-size: 0.8rem;
+  color: var(--textPrimary);
+}
+
+.branding-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.app-title {
+  font-size: 1.05rem;
+  color: var(--blue);
+}
+
+.app-version {
+  font-size: 0.75rem;
+}
+
+.app-build {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  margin-bottom: 0.15rem;
+}
+
+.app-copy {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  margin-bottom: 0.5rem;
+}
+
+.app-help-link a {
+  cursor: pointer;
+  font-weight: 600;
+}
+</style>

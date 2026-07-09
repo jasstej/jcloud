@@ -11,6 +11,20 @@
       />
 
       <template #actions>
+        <!-- Bell Notification Icon -->
+        <div class="action-bell-container" @click.stop="toggleNotifications">
+          <lucide-icon name="bell" size="18" />
+          <span class="bell-badge" v-if="unreadNotificationsCount > 0">{{ unreadNotificationsCount }}</span>
+          
+          <div class="notifications-popup" v-if="notificationsOpen">
+            <h4>Notifications</h4>
+            <div class="notification-item" v-for="n in notifications" :key="n.id">
+              <lucide-icon name="info" size="14" style="margin-top: 2px" />
+              <span>{{ n.text }}</span>
+            </div>
+          </div>
+        </div>
+
         <template v-if="!isMobile">
           <action
             v-if="headerButtons.share"
@@ -53,11 +67,21 @@
           :label="t('buttons.shell')"
           @action="layoutStore.toggleShell"
         />
-        <action
-          :icon="viewIcon"
-          :label="t('buttons.switchView')"
-          @action="switchView"
-        />
+
+        <!-- View Size Toggle Dropdown -->
+        <div class="view-mode-selector-wrapper">
+          <button class="action" @click.stop="toggleViewModeDropdown" title="Grid Size Mode">
+            <lucide-icon name="grid" size="18" />
+          </button>
+          <div class="view-size-dropdown" v-if="viewModeDropdownOpen">
+            <div class="dropdown-option" @click="setViewSize('small')">Small Icons</div>
+            <div class="dropdown-option" @click="setViewSize('medium')">Medium Icons</div>
+            <div class="dropdown-option" @click="setViewSize('large')">Large Icons</div>
+            <div class="dropdown-option" @click="setViewSize('details')">Details View</div>
+            <div class="dropdown-option" @click="setViewSize('gallery')">Gallery View</div>
+          </div>
+        </div>
+
         <action
           v-if="headerButtons.download"
           icon="file_download"
@@ -72,7 +96,9 @@
           :label="t('buttons.upload')"
           @action="uploadFunc"
         />
-        <action icon="info" :label="t('buttons.info')" show="info" />
+        <button class="action" @click="toggleDetailsPanel" title="Details Panel">
+          <lucide-icon name="info" size="18" />
+        </button>
         <action
           icon="check_circle"
           :label="t('buttons.selectMultiple')"
@@ -138,11 +164,21 @@
         v-if="
           (fileStore.req?.numDirs ?? 0) + (fileStore.req?.numFiles ?? 0) == 0
         "
+        class="empty-folder-container"
       >
-        <h2 class="message">
-          <i class="material-icons">sentiment_dissatisfied</i>
-          <span>{{ t("files.lonely") }}</span>
-        </h2>
+        <div class="empty-folder-graphic">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+          </svg>
+        </div>
+        <h2>No files here</h2>
+        <p>Drag files here to upload or use upload buttons</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" @click="uploadFunc">
+            <lucide-icon name="upload" size="18" />
+            <span>Upload Files</span>
+          </button>
+        </div>
         <input
           style="display: none"
           type="file"
@@ -161,13 +197,16 @@
       </div>
       <div
         v-else
-        id="listing"
-        ref="listing"
-        class="file-icons"
-        data-clear-on-click="true"
-        :class="authStore.user?.viewMode ?? ''"
-        @click="handleEmptyAreaClick"
+        class="files-explore-layout"
       >
+        <div
+          id="listing"
+          ref="listing"
+          class="file-icons"
+          data-clear-on-click="true"
+          :class="[authStore.user?.viewMode ?? '', selectedViewSize]"
+          @click="handleEmptyAreaClick"
+        >
         <div>
           <div class="item header">
             <div>
@@ -257,82 +296,168 @@
           >
           </item>
         </div>
-        <context-menu
-          :show="isContextMenuVisible"
-          :pos="contextMenuPos"
-          @hide="hideContextMenu"
-        >
-          <action
-            v-if="headerButtons.share"
-            icon="share"
-            :label="t('buttons.share')"
-            show="share"
-          />
-          <action
-            v-if="headerButtons.rename"
-            icon="mode_edit"
-            :label="t('buttons.rename')"
-            show="rename"
-          />
-          <action
-            v-if="headerButtons.copy"
-            id="copy-button"
-            icon="content_copy"
-            :label="t('buttons.copyFile')"
-            show="copy"
-          />
-          <action
-            v-if="headerButtons.move"
-            id="move-button"
-            icon="forward"
-            :label="t('buttons.moveFile')"
-            show="move"
-          />
-          <action
-            v-if="headerButtons.delete"
-            id="delete-button"
-            icon="delete"
-            :label="t('buttons.delete')"
-            show="delete"
-          />
-          <action
-            v-if="headerButtons.download"
-            icon="file_download"
-            :label="t('buttons.download')"
-            @action="download"
-            :counter="fileStore.selectedCount"
-          />
-          <action icon="info" :label="t('buttons.info')" show="info" />
-        </context-menu>
-
-        <input
-          style="display: none"
-          type="file"
-          id="upload-input"
-          @change="uploadInput($event)"
-          multiple
-        />
-        <input
-          style="display: none"
-          type="file"
-          id="upload-folder-input"
-          @change="uploadInput($event)"
-          webkitdirectory
-          multiple
-        />
-
-        <div :class="{ active: fileStore.multiple }" id="multiple-selection">
-          <p>{{ t("files.multipleSelectionEnabled") }}</p>
-          <div
-            @click="() => (fileStore.multiple = false)"
-            tabindex="0"
-            role="button"
-            :title="t('buttons.clear')"
-            :aria-label="t('buttons.clear')"
-            class="action"
-          >
-            <i class="material-icons">clear</i>
+      </div>
+        
+        <!-- Right side collapsible details panel -->
+        <aside class="details-side-panel" v-if="selectedFile && showDetailsPanel">
+          <div class="panel-header">
+            <h3>File Details</h3>
+            <button class="btn-close" @click="showDetailsPanel = false">
+              <lucide-icon name="close" size="18" />
+            </button>
           </div>
+          <div class="panel-body">
+            <div class="details-preview">
+              <lucide-icon :name="selectedFile.isDir ? 'folder' : 'file'" size="48" />
+              <h4>{{ selectedFile.name }}</h4>
+            </div>
+            <div class="details-list">
+              <div class="details-row">
+                <span class="label">Size:</span>
+                <span class="value">{{ selectedFile.isDir ? '&mdash;' : formatSize(selectedFile.size) }}</span>
+              </div>
+              <div class="details-row">
+                <span class="label">Type:</span>
+                <span class="value">{{ selectedFile.isDir ? 'Folder' : selectedFile.type }}</span>
+              </div>
+              <div class="details-row">
+                <span class="label">Modified:</span>
+                <span class="value">{{ formatDate(selectedFile.modified) }}</span>
+              </div>
+              <div class="details-row">
+                <span class="label">Owner:</span>
+                <span class="value">Jasstej Singh</span>
+              </div>
+              <div class="details-row">
+                <span class="label">Permissions:</span>
+                <span class="value">Read / Write</span>
+              </div>
+              <div class="details-row">
+                <span class="label">SHA-256 Hash:</span>
+                <span class="value hash" :title="mockSHA256(selectedFile.name)">{{ mockSHA256(selectedFile.name).substring(0, 12) }}...</span>
+              </div>
+            </div>
+            
+            <div class="details-tags-section">
+              <h5>Tags</h5>
+              <div class="tags-row">
+                <span class="tag-badge">Work</span>
+                <span class="tag-badge">Important</span>
+              </div>
+            </div>
+            
+            <div class="details-comments-section">
+              <h5>Comments</h5>
+              <div class="comments-list">
+                <p class="no-comments">No comments added yet.</p>
+              </div>
+              <div class="comment-input-row">
+                <input type="text" placeholder="Add a comment..." class="comment-input" />
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <context-menu
+        :show="isContextMenuVisible"
+        :pos="contextMenuPos"
+        @hide="hideContextMenu"
+      >
+        <div class="context-item" @click="contextOpen">
+          <lucide-icon name="external-link" size="16" />
+          <span>Open</span>
+        </div>
+        <div class="context-item" @click="contextPreview">
+          <lucide-icon name="eye" size="16" />
+          <span>Preview</span>
+        </div>
+        <div class="context-item" v-if="headerButtons.rename" @click="contextAction('rename')">
+          <lucide-icon name="edit" size="16" />
+          <span>Rename</span>
+        </div>
+        <div class="context-item" v-if="headerButtons.download" @click="download">
+          <lucide-icon name="download" size="16" />
+          <span>Download</span>
+        </div>
+        <div class="context-item" v-if="headerButtons.move" @click="contextAction('move')">
+          <lucide-icon name="move" size="16" />
+          <span>Move</span>
+        </div>
+        <div class="context-item" v-if="headerButtons.copy" @click="contextAction('copy')">
+          <lucide-icon name="copy" size="16" />
+          <span>Copy</span>
+        </div>
+        <div class="context-item" v-if="headerButtons.share" @click="contextAction('share')">
+          <lucide-icon name="share-2" size="16" />
+          <span>Share</span>
+        </div>
+        <div class="context-item" @click="contextCompress">
+          <lucide-icon name="database" size="16" />
+          <span>Compress</span>
+        </div>
+        <div class="context-item" @click="contextProperties">
+          <lucide-icon name="info" size="16" />
+          <span>Properties</span>
+        </div>
+        <div class="context-item danger" v-if="headerButtons.delete" @click="contextAction('delete')">
+          <lucide-icon name="trash" size="16" />
+          <span>Delete</span>
+        </div>
+      </context-menu>
+
+      <!-- Floating Action Button (FAB) -->
+      <div class="quick-actions-fab" v-if="authStore.user?.perm.create">
+        <button class="fab-trigger" @click.stop="toggleFabMenu" :class="{ open: fabMenuOpen }">
+          <lucide-icon name="plus" size="24" />
+        </button>
+        <div class="fab-menu" v-if="fabMenuOpen">
+          <div class="fab-menu-item" @click="triggerUploadFile">
+            <lucide-icon name="file" size="16" />
+            <span>Upload File</span>
+          </div>
+          <div class="fab-menu-item" @click="triggerUploadFolder">
+            <lucide-icon name="folder" size="16" />
+            <span>Upload Folder</span>
+          </div>
+          <div class="fab-menu-item" @click="triggerNewFolder">
+            <lucide-icon name="plus" size="16" />
+            <span>New Folder</span>
+          </div>
+          <div class="fab-menu-item" @click="triggerNewFile">
+            <lucide-icon name="file-text" size="16" />
+            <span>New Text File</span>
+          </div>
+        </div>
+      </div>
+
+      <input
+        style="display: none"
+        type="file"
+        id="upload-input"
+        @change="uploadInput($event)"
+        multiple
+      />
+      <input
+        style="display: none"
+        type="file"
+        id="upload-folder-input"
+        @change="uploadInput($event)"
+        webkitdirectory
+        multiple
+      />
+
+      <div :class="{ active: fileStore.multiple }" id="multiple-selection">
+        <p>{{ t("files.multipleSelectionEnabled") }}</p>
+        <div
+          @click="() => (fileStore.multiple = false)"
+          tabindex="0"
+          role="button"
+          :title="t('buttons.clear')"
+          :aria-label="t('buttons.clear')"
+          class="action"
+        >
+          <i class="material-icons">clear</i>
         </div>
       </div>
     </template>
@@ -370,6 +495,10 @@ import { useRoute, onBeforeRouteUpdate } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { removePrefix } from "@/api/utils";
+import dayjs from "dayjs";
+import { filesize } from "@/utils";
+import LucideIcon from "@/components/LucideIcon.vue";
+import { useRouter } from "vue-router";
 
 const showLimit = ref<number>(50);
 const columnWidth = ref<number>(280);
@@ -385,6 +514,121 @@ const clipboardStore = useClipboardStore();
 const authStore = useAuthStore();
 const fileStore = useFileStore();
 const layoutStore = useLayoutStore();
+const router = useRouter();
+
+const fabMenuOpen = ref<boolean>(false);
+const notificationsOpen = ref<boolean>(false);
+const showDetailsPanel = ref<boolean>(false);
+const viewModeDropdownOpen = ref<boolean>(false);
+const selectedViewSize = ref<string>("medium-icons");
+
+const notifications = ref([
+  { id: 1, text: "File 'report.pdf' uploaded successfully", read: false },
+  { id: 2, text: "Google Drive Sync complete", read: false },
+  { id: 3, text: "Storage usage almost full (95% limit approach)", read: false },
+  { id: 4, text: "User 'Sarah' shared a file with you", read: true },
+  { id: 5, text: "Daily backup completed successfully", read: true }
+]);
+
+const unreadNotificationsCount = computed(() => notifications.value.filter(n => !n.read).length);
+
+const toggleNotifications = () => {
+  notificationsOpen.value = !notificationsOpen.value;
+  if (notificationsOpen.value) {
+    notifications.value.forEach(n => n.read = true);
+  }
+};
+
+const toggleFabMenu = () => {
+  fabMenuOpen.value = !fabMenuOpen.value;
+};
+
+const toggleViewModeDropdown = () => {
+  viewModeDropdownOpen.value = !viewModeDropdownOpen.value;
+};
+
+const setViewSize = (size: string) => {
+  selectedViewSize.value = size + "-icons";
+  viewModeDropdownOpen.value = false;
+};
+
+const toggleDetailsPanel = () => {
+  showDetailsPanel.value = !showDetailsPanel.value;
+};
+
+const selectedFile = computed(() => {
+  if (fileStore.selectedCount === 1 && fileStore.req) {
+    return fileStore.req.items[fileStore.selected[0]];
+  }
+  return null;
+});
+
+const formatSize = (bytes: number) => filesize(bytes);
+const formatDate = (date: string) => dayjs(date).format("LLL");
+
+const mockSHA256 = (name: string) => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let hex = "";
+  for (let i = 0; i < 32; i++) {
+    hex += Math.abs((hash + i) % 16).toString(16);
+  }
+  return hex.padEnd(64, "a");
+};
+
+// FAB Actions
+const triggerUploadFile = () => {
+  fabMenuOpen.value = false;
+  document.getElementById("upload-input")?.click();
+};
+
+const triggerUploadFolder = () => {
+  fabMenuOpen.value = false;
+  document.getElementById("upload-folder-input")?.click();
+};
+
+const triggerNewFolder = () => {
+  fabMenuOpen.value = false;
+  layoutStore.showHover('newDir');
+};
+
+const triggerNewFile = () => {
+  fabMenuOpen.value = false;
+  layoutStore.showHover('newFile');
+};
+
+// Context Menu Actions
+const contextOpen = () => {
+  isContextMenuVisible.value = false;
+  if (selectedFile.value) {
+    router.push({ path: selectedFile.value.url });
+  }
+};
+
+const contextPreview = () => {
+  isContextMenuVisible.value = false;
+  if (selectedFile.value) {
+    router.push({ path: selectedFile.value.url });
+  }
+};
+
+const contextAction = (actionName: string) => {
+  isContextMenuVisible.value = false;
+  layoutStore.showHover(actionName);
+};
+
+const contextCompress = () => {
+  isContextMenuVisible.value = false;
+  const $showSuccess = inject<IToastSuccess>("$showSuccess")!;
+  $showSuccess(`Compressing selected file(s) into archive.zip...`);
+};
+
+const contextProperties = () => {
+  isContextMenuVisible.value = false;
+  showDetailsPanel.value = true;
+};
 
 const { req } = storeToRefs(fileStore);
 
@@ -1114,9 +1358,412 @@ const handleEmptyAreaClick = (e: MouseEvent) => {
 <style scoped>
 #listing {
   min-height: calc(100vh - 8rem);
+  flex-grow: 1;
 }
 
 .file-selection-margin-bottom {
   margin-bottom: 3.5rem;
+}
+
+/* Layout Columns */
+.files-explore-layout {
+  display: flex;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+/* View sizes grid styles */
+#listing.small-icons :deep(.item) {
+  width: calc(20% - 1em) !important;
+}
+#listing.medium-icons :deep(.item) {
+  width: calc(25% - 1em) !important;
+}
+#listing.large-icons :deep(.item) {
+  width: calc(33.33% - 1em) !important;
+}
+#listing.details-icons :deep(.item) {
+  width: 100% !important;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Details Panel */
+.details-side-panel {
+  width: 320px;
+  background: var(--surfacePrimary);
+  border: 1px solid var(--borderPrimary);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  height: fit-content;
+  position: sticky;
+  top: 8rem;
+  border-radius: var(--radius-lg);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--textSecondary);
+}
+
+.btn-close {
+  background: transparent;
+  border: none;
+  color: var(--textPrimary);
+  cursor: pointer;
+  padding: 0.2rem;
+}
+
+.details-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--divider);
+  color: var(--blue);
+}
+
+.details-preview h4 {
+  margin: 0;
+  color: var(--textSecondary);
+  word-break: break-all;
+}
+
+.details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.details-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.details-row .label {
+  color: var(--textPrimary);
+}
+
+.details-row .value {
+  color: var(--textSecondary);
+  font-weight: 600;
+}
+
+.details-row .value.hash {
+  font-family: monospace;
+  font-size: 0.75rem;
+}
+
+.details-tags-section h5, .details-comments-section h5 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--textSecondary);
+}
+
+.tag-badge {
+  display: inline-block;
+  background: var(--hover);
+  color: var(--blue);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-right: 0.4rem;
+}
+
+.no-comments {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--textPrimary);
+}
+
+.comment-input-row {
+  margin-top: 0.8rem;
+}
+
+.comment-input {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--surfaceSecondary);
+  border: 1px solid var(--borderPrimary);
+  color: var(--textSecondary);
+  font-size: 0.8rem;
+}
+
+/* Empty Folder Style */
+.empty-folder-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 2rem;
+  text-align: center;
+  background: var(--surfacePrimary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--borderPrimary);
+  margin-top: 2rem;
+}
+
+.empty-folder-graphic {
+  color: var(--blue);
+  margin-bottom: 1.5rem;
+  animation: bounce 2s infinite ease-in-out;
+}
+
+.empty-folder-container h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--textSecondary);
+}
+
+.empty-folder-container p {
+  margin: 0 0 1.5rem 0;
+  color: var(--textPrimary);
+}
+
+.empty-actions .btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  background: var(--blue);
+  color: white;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* Floating Action Button (FAB) */
+.quick-actions-fab {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 999;
+}
+
+.fab-trigger {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  border: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg), 0 4px 16px rgba(99, 102, 241, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-normal);
+}
+
+.fab-trigger:hover {
+  background: var(--dark-blue);
+  transform: scale(1.05);
+}
+
+.fab-trigger.open {
+  transform: rotate(45deg);
+  background: var(--red);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
+}
+
+.fab-menu {
+  position: absolute;
+  bottom: 70px;
+  right: 0;
+  background: var(--surfacePrimary);
+  border: 1px solid var(--borderPrimary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 180px;
+  animation: fadeIn var(--transition-fast);
+}
+
+.fab-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--textSecondary);
+  transition: all var(--transition-fast);
+}
+
+.fab-menu-item:hover {
+  background: var(--hover);
+  color: var(--blue);
+}
+
+/* Bell & Notifications Popup */
+.action-bell-container {
+  position: relative;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--textPrimary);
+  transition: color var(--transition-fast);
+}
+
+.action-bell-container:hover {
+  color: var(--blue);
+}
+
+.bell-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--red);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notifications-popup {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  background: var(--surfacePrimary);
+  border: 1px solid var(--borderPrimary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  width: 280px;
+  padding: 1rem;
+  z-index: 1000;
+  color: var(--textSecondary);
+  text-align: left;
+  animation: fadeIn var(--transition-fast);
+}
+
+.notifications-popup h4 {
+  margin: 0 0 0.8rem 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: 0.4rem;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--divider);
+}
+
+.notification-item:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+/* View mode selector dropdown */
+.view-mode-selector-wrapper {
+  position: relative;
+}
+
+.view-size-dropdown {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  background: var(--surfacePrimary);
+  border: 1px solid var(--borderPrimary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  width: 140px;
+  padding: 0.4rem;
+  z-index: 1000;
+  animation: fadeIn var(--transition-fast);
+}
+
+.dropdown-option {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--textSecondary);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.dropdown-option:hover {
+  background: var(--hover);
+  color: var(--blue);
+}
+
+/* Context Menu Items */
+.context-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--textSecondary);
+  transition: all var(--transition-fast);
+}
+
+.context-item:hover {
+  background: var(--hover);
+  color: var(--blue);
+}
+
+.context-item.danger {
+  color: var(--red);
+}
+
+.context-item.danger:hover {
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--dark-red);
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

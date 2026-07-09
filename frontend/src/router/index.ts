@@ -11,6 +11,8 @@ import GlobalSettings from "@/views/settings/Global.vue";
 import ProfileSettings from "@/views/settings/Profile.vue";
 import Shares from "@/views/settings/Shares.vue";
 import Errors from "@/views/Errors.vue";
+import Dashboard from "@/views/Dashboard.vue";
+import SecuritySettings from "@/views/settings/Security.vue";
 import { useAuthStore } from "@/stores/auth";
 import { baseURL, name } from "@/utils/constants";
 import i18n from "@/i18n";
@@ -20,9 +22,11 @@ import { login, validateLogin } from "@/utils/auth";
 const titles = {
   Login: "sidebar.login",
   Share: "buttons.share",
+  Dashboard: "sidebar.dashboard",
   Files: "files.files",
   Settings: "sidebar.settings",
   ProfileSettings: "settings.profileSettings",
+  SecuritySettings: "settings.securitySettings",
   Shares: "settings.shareManagement",
   GlobalSettings: "settings.globalSettings",
   Users: "settings.users",
@@ -37,6 +41,20 @@ const routes = [
     path: "/login",
     name: "Login",
     component: Login,
+  },
+  {
+    path: "/dashboard",
+    component: Layout,
+    meta: {
+      requiresAuth: true,
+    },
+    children: [
+      {
+        path: "",
+        name: "Dashboard",
+        component: Dashboard,
+      },
+    ],
   },
   {
     path: "/share",
@@ -87,6 +105,11 @@ const routes = [
             path: "shares",
             name: "Shares",
             component: Shares,
+          },
+          {
+            path: "security",
+            name: "SecuritySettings",
+            component: SecuritySettings,
           },
           {
             path: "global",
@@ -147,7 +170,7 @@ const routes = [
     path: "/:catchAll(.*)*",
     redirect: (to: RouteLocation) => {
       const catchAll = to.params.catchAll;
-      if (!catchAll) return "/files/";
+      if (!catchAll) return "/dashboard";
       return `/files/${Array.isArray(catchAll) ? catchAll.join("/") : catchAll}`;
     },
   },
@@ -196,7 +219,7 @@ router.beforeResolve(async (to, from, next) => {
   }
 
   if (to.path.endsWith("/login") && authStore.isLoggedIn) {
-    next({ path: "/files/" });
+    next({ path: "/dashboard" });
     return;
   }
 

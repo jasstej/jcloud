@@ -28,7 +28,7 @@
           aria-label="Abort upload"
           title="Abort upload"
         >
-          <i class="material-icons">{{ "cancel" }}</i>
+          <lucide-icon name="close" size="18" />
         </button>
         <button
           class="action"
@@ -36,9 +36,7 @@
           aria-label="Toggle file upload list"
           title="Toggle file upload list"
         >
-          <i class="material-icons">{{
-            open ? "keyboard_arrow_down" : "keyboard_arrow_up"
-          }}</i>
+          <lucide-icon :name="open ? 'chevron-down' : 'chevron-right'" size="18" />
         </button>
       </div>
 
@@ -52,7 +50,7 @@
           :aria-label="upload.name"
         >
           <div class="file-name">
-            <i class="material-icons"></i> {{ upload.name }}
+            <lucide-icon :name="upload.type === 'dir' ? 'folder' : 'file'" size="16" style="margin-right: 0.5rem; vertical-align: middle;" /> {{ upload.name }}
           </div>
           <div class="file-progress">
             <div
@@ -75,6 +73,7 @@ import { computed, ref, watch } from "vue";
 import buttons from "@/utils/buttons";
 import { useI18n } from "vue-i18n";
 import { partial } from "filesize";
+import LucideIcon from "@/components/LucideIcon.vue";
 
 const { t } = useI18n({});
 

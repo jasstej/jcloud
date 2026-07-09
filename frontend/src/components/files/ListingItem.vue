@@ -27,7 +27,7 @@
         v-if="!readOnly && type === 'image' && isThumbsEnabled"
         v-lazy="thumbnailUrl"
       />
-      <i v-else class="material-icons"></i>
+      <lucide-icon v-else :name="isDir ? 'folder' : 'file'" size="28" />
     </div>
 
     <div>
@@ -55,6 +55,7 @@ import { files as api } from "@/api";
 import * as upload from "@/utils/upload";
 import { computed, inject, ref } from "vue";
 import { useRouter } from "vue-router";
+import LucideIcon from "@/components/LucideIcon.vue";
 
 const touches = ref<number>(0);
 

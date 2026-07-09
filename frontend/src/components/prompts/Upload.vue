@@ -16,7 +16,7 @@
         id="focus-prompt"
         tabindex="1"
       >
-        <i class="material-icons">insert_drive_file</i>
+        <lucide-icon name="file" size="32" />
         <div class="title">{{ t("buttons.file") }}</div>
       </div>
       <div
@@ -25,7 +25,7 @@
         class="action"
         tabindex="2"
       >
-        <i class="material-icons">folder</i>
+        <lucide-icon name="folder" size="32" />
         <div class="title">{{ t("buttons.folder") }}</div>
       </div>
     </div>
@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
+import LucideIcon from "@/components/LucideIcon.vue";
 import { useRoute } from "vue-router";
 import { useLayoutStore } from "@/stores/layout";
 

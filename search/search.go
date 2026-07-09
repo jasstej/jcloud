@@ -47,7 +47,7 @@ func Search(ctx context.Context,
 			match := false
 
 			for _, t := range search.Conditions {
-				if t(fPath) {
+				if t(fPath, f) {
 					match = true
 					break
 				}

@@ -177,8 +177,3 @@ To expose your local JCloud instance to the public internet securely without ope
 
 We welcome contributions to JCloud! Please read our [contributing guidelines](CONTRIBUTING.md) to get started.
 
----
-
-## License
-
-[Apache License 2.0](LICENSE) © JCloud Contributors

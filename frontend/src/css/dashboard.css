@@ -1,20 +1,21 @@
 .dashboard {
-  margin: 1em 0;
+  margin: 1.5em 0;
+  animation: fadeIn var(--transition-normal);
 }
 
 .dashboard .row {
   display: flex;
-  margin: 0 -0.5em;
+  margin: 0 -0.8em;
   flex-wrap: wrap;
 }
 
 html[dir="rtl"] .dashboard .row {
-  margin-right: 16em;
+  margin-right: 17em;
 }
 
 .dashboard .row .column {
   display: flex;
-  padding: 0 0.5em;
+  padding: 0 0.8em;
   width: 50%;
 }
 
@@ -33,29 +34,34 @@ a {
 }
 
 .dashboard p label {
-  margin-bottom: 0.2em;
+  margin-bottom: 0.4em;
   display: block;
-  font-size: 0.8em;
-  font-weight: 500;
-  color: var(--textPrimary);
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--textSecondary);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
 }
 
 li code,
 p code {
-  background: var(--divider);
-  padding: 0.1em;
-  border-radius: 0.2em;
+  background: var(--surfaceSecondary);
+  padding: 0.2em 0.4em;
+  border-radius: var(--radius-sm);
+  font-family: monospace;
+  font-size: 0.9em;
 }
 
 .small {
-  font-size: 0.8em;
-  line-height: 1.5;
+  font-size: 0.85em;
+  line-height: 1.6;
 }
 
 .dashboard #nav {
   display: flex;
   padding-bottom: 1em;
   overflow: auto;
+  margin-bottom: 1em;
 }
 
 .dashboard #nav .wrapper {
@@ -65,31 +71,35 @@ p code {
 }
 
 html[dir="rtl"] .dashboard #nav .wrapper {
-  margin-right: 16em;
+  margin-right: 17em;
 }
 
 .dashboard #nav ul {
   list-style: none;
   display: flex;
-  color: var(--action);
-  font-weight: 500;
+  color: var(--textPrimary);
+  font-weight: 600;
   padding: 0;
   margin: 0 0 -2px 0;
-  font-size: 0.8em;
+  font-size: 0.85em;
   text-align: center;
   justify-content: left;
+  gap: 0.5em;
 }
 
 .dashboard #nav ul li {
   position: relative;
-  padding: 1.5em 2em;
+  padding: 1.2em 1.8em;
   white-space: nowrap;
   border-bottom: 2px solid transparent;
-  transition: 0.1s ease-in-out all;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
 .dashboard #nav ul li:hover {
-  background: var(--surfaceSecondary);
+  background: var(--hover);
+  color: var(--blue);
 }
 
 .dashboard #nav ul li.active {
@@ -105,12 +115,14 @@ html[dir="rtl"] .dashboard #nav .wrapper {
   left: 0;
   content: "";
   background: var(--blue);
-  opacity: 0.08;
+  opacity: 0.06;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
 .dashboard #nav i {
-  font-size: 1em;
+  font-size: 1.1em;
   vertical-align: middle;
+  margin-right: 0.4em;
 }
 
 table {
@@ -119,7 +131,12 @@ table {
 }
 
 table tr {
-  border-bottom: 1px solid var(--iconTertiary);
+  border-bottom: 1px solid var(--divider);
+  transition: background var(--transition-fast);
+}
+
+table tr:hover {
+  background: var(--hover);
 }
 
 table tr:last-child {
@@ -127,14 +144,17 @@ table tr:last-child {
 }
 
 table th {
-  font-weight: 500;
-  color: var(--textSecondary);
+  font-weight: 600;
+  color: var(--textPrimary);
   text-align: left;
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 table th,
 table td {
-  padding: 0.5em 0;
+  padding: 1em 0.8em;
 }
 
 table td.small {
@@ -142,31 +162,34 @@ table td.small {
 }
 
 table tr > *:first-child {
-  padding-left: 1em;
+  padding-left: 1.2em;
 }
 
 html[dir="rtl"] table tr > * {
   padding-left: unset;
-  padding-right: 1em;
+  padding-right: 1.2em;
   text-align: right;
   direction: ltr;
 }
 
 table tr > *:last-child {
-  padding-right: 1em;
+  padding-right: 1.2em;
 }
 
 .card {
   position: relative;
-  margin: 0 0 1rem 0;
+  margin: 0 0 1.5rem 0;
   background: var(--surfacePrimary);
   color: var(--textSecondary);
-  border-radius: 2px;
-  box-shadow:
-    0 2px 2px 0 rgba(0, 0, 0, 0.14),
-    0 1px 5px 0 rgba(0, 0, 0, 0.12),
-    0 3px 1px -2px rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--borderPrimary);
+  box-shadow: var(--shadow-sm);
   overflow: auto;
+  transition: box-shadow var(--transition-fast);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .card.floating {
@@ -177,8 +200,10 @@ table tr > *:last-child {
   max-width: 25em;
   width: 90%;
   max-height: 95%;
-  /* animation-duration: 0.3s;
-  animation-fill-mode: forwards; */
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--borderSecondary);
+  z-index: 10000;
 }
 
 .card > * > *:first-child {
@@ -190,8 +215,9 @@ table tr > *:last-child {
 }
 
 .card .card-title {
-  padding: 1.5em 1em 1em;
+  padding: 1.5em 1.5em 1em;
   display: flex;
+  align-items: center;
 }
 
 .card .card-title > *:first-child {
@@ -204,7 +230,7 @@ html[dir="rtl"] .card .card-title > *:first-child {
 }
 
 .card > div {
-  padding: 1em 1em;
+  padding: 1.2em 1.5em;
 }
 
 .card > div:first-child {
@@ -217,10 +243,13 @@ html[dir="rtl"] .card .card-title > *:first-child {
 
 .card .card-title * {
   margin: 0;
+  font-weight: 700;
 }
 
 .card .card-action {
   text-align: right;
+  padding-top: 0;
+  margin-top: 0.5em;
 }
 
 body.rtl .card .card-action {
@@ -233,19 +262,21 @@ body.rtl .card .card-action {
 }
 
 .card h2 {
-  font-weight: 500;
+  font-weight: 700;
+  font-size: 1.3em;
+  letter-spacing: -0.01em;
 }
 
 .card h3 {
-  color: var(--textPrimary);
-  font-size: 1em;
-  font-weight: 500;
+  color: var(--textSecondary);
+  font-size: 1.05em;
+  font-weight: 600;
   margin: 2em 0 1em;
 }
 
 .card-content table {
-  margin: 0 -1em;
-  width: calc(100% + 2em);
+  margin: 0 -1.5em;
+  width: calc(100% + 3em);
 }
 
 .card code {
@@ -274,12 +305,19 @@ body.rtl .card .card-action {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 0.5em 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.card#share ul li:last-child {
+  border-bottom: none;
 }
 
 .card#share ul li a {
   color: var(--blue);
   cursor: pointer;
   margin-right: auto;
+  font-weight: 500;
 }
 
 .card#share ul li .action i {
@@ -288,9 +326,10 @@ body.rtl .card .card-action {
 
 .card#share ul li input,
 .card#share ul li select {
-  padding: 0.2em;
+  padding: 0.4em;
   margin-right: 0.5em;
   border: 1px solid var(--borderPrimary);
+  border-radius: var(--radius-sm);
 }
 
 .card#share .action.copy-clipboard::after {
@@ -298,15 +337,16 @@ body.rtl .card .card-action {
   position: absolute;
   left: -25%;
   width: 150%;
-  font-size: 0.6em;
+  font-size: 0.7em;
   text-align: center;
-  background: #44a6f5;
+  background: var(--blue);
   color: #fff;
   padding: 0.5em 0.2em;
   border-radius: 0.4em;
-  top: -2em;
-  transition: 0.1s ease opacity;
+  top: -2.2em;
+  transition: all var(--transition-fast);
   opacity: 0;
+  box-shadow: var(--shadow-sm);
 }
 
 .card#share .action.copy-clipboard.active::after {
@@ -326,7 +366,8 @@ body.rtl .card .card-action {
 }
 
 .overlay {
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(9, 13, 22, 0.6);
+  backdrop-filter: blur(12px);
   position: fixed;
   top: 0;
   left: 0;
@@ -335,48 +376,54 @@ body.rtl .card .card-action {
   z-index: 9999;
   visibility: hidden;
   opacity: 0;
-  animation: 0.1s show forwards;
+  animation: 0.2s show forwards;
 }
-
-/* * * * * * * * * * * * * * * *
- *        PROMPT - MOVE        *
- * * * * * * * * * * * * * * * */
 
 .file-list {
   max-height: 50vh;
   overflow: auto;
   list-style: none;
-  margin: 0;
+  margin: 0.5em 0;
   padding: 0;
   width: 100%;
+  border: 1px solid var(--borderPrimary);
+  border-radius: var(--radius-md);
+  background: var(--surfaceSecondary);
 }
 
 .file-list li {
   width: 100%;
   user-select: none;
-  border-radius: 0.2em;
-  padding: 0.3em;
+  border-radius: var(--radius-sm);
+  padding: 0.6em 0.8em;
+  margin: 0.2em;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  color: var(--textSecondary);
+  font-weight: 500;
+  transition: all var(--transition-fast);
 }
 
 .file-list li[aria-selected="true"] {
-  background: var(--blue) !important;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--dark-blue) 100%) !important;
   color: var(--iconSecondary) !important;
-  transition: 0.1s ease all;
+  box-shadow: var(--shadow-sm);
 }
 
-.file-list li:hover {
-  background: var(--surfaceSecondary);
+.file-list li:hover:not([aria-selected="true"]) {
+  background: var(--hover);
   cursor: pointer;
 }
 
 .file-list li:before {
   content: "folder";
-  color: var(--textPrimary);
+  color: var(--blue);
   vertical-align: middle;
-  line-height: 1.4;
+  line-height: 1;
   font-family: "Material Icons";
-  font-size: 1.75em;
-  margin-right: 0.25em;
+  font-size: 1.5em;
+  margin-right: 0.5em;
 }
 
 .file-list li[aria-selected="true"]:before {
@@ -421,81 +468,93 @@ body.rtl .card .card-action {
 }
 
 .collapsible > label {
-  padding: 1em 0;
+  padding: 1.2em 0;
   cursor: pointer;
   border-right: 0;
   border-left: 0;
   display: flex;
   justify-content: space-between;
+  align-items: center;
 }
 
 .collapsible > label * {
   margin: 0;
-  color: var(--textPrimary);
+  color: var(--textSecondary);
+  font-weight: 600;
 }
 
 .collapsible > label i {
-  transition: 0.2s ease transform;
+  transition: all 0.25s ease;
   user-select: none;
+  color: var(--textPrimary);
 }
 
 .collapsible .collapse {
   max-height: 0;
   overflow: hidden;
-  transition: 0.2s ease all;
+  transition: all 0.25s ease;
 }
 
 .collapsible > input:checked ~ .collapse {
   padding-top: 1em;
-  padding-bottom: 1em;
-  max-height: 20em;
+  padding-bottom: 1.2em;
+  max-height: 25em;
 }
 
 .collapsible > input:checked ~ label i {
   transform: rotate(180deg);
+  color: var(--blue);
 }
 
 .card .collapsible {
-  width: calc(100% + 2em);
-  margin: 0 -1em;
+  width: calc(100% + 3em);
+  margin: 0 -1.5em;
 }
 
 .card .collapsible > label {
-  padding: 1em;
+  padding: 1.2em 1.5em;
 }
 
 .card .collapsible .collapse {
-  padding: 0 1em;
+  padding: 0 1.5em;
 }
 
 .card .card-action.full {
-  padding-top: 0;
+  padding: 0 1.5em 1.5em;
   display: flex;
   flex-wrap: wrap;
+  gap: 0.8em;
 }
 
 .card .card-action.full .action {
   flex: 1;
   padding: 2em;
-  border-radius: 0.2em;
+  border-radius: var(--radius-md);
   border: 1px solid var(--borderPrimary);
+  background: var(--surfaceSecondary);
   text-align: center;
+  transition: all var(--transition-fast);
 }
 
-.card .card-action.full .action {
-  margin: 0 0.25em 0.5em;
+.card .card-action.full .action:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--borderSecondary);
+  background: var(--surfacePrimary);
 }
 
 .card .card-action.full .action i {
   display: block;
   padding: 0;
-  margin-bottom: 0.25em;
-  font-size: 4em;
+  margin-bottom: 0.4em;
+  font-size: 3.5em;
+  color: var(--blue);
 }
 
 .card .card-action.full .action .title {
-  font-size: 1.5em;
-  font-weight: 500;
+  font-size: 1.3em;
+  font-weight: 700;
+  color: var(--textSecondary);
 }
 
 /*** RTL - Fix disk usage information (in english) ***/

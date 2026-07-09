@@ -2,34 +2,45 @@
   background: var(--surfacePrimary);
   color: var(--textSecondary);
   border: 1px solid var(--borderPrimary);
-  border-radius: 8px;
-  padding: 0.6em 1.2em;
-  transition: 0.2s ease all;
+  border-radius: var(--radius-md);
+  padding: 0.8em 1.2em;
+  transition: all var(--transition-fast);
   margin: 0;
+  box-shadow: var(--shadow-sm);
+  font-size: 0.95em;
 }
 
-.input:hover,
+.input:hover {
+  border-color: var(--iconTertiary);
+}
+
 .input:focus {
-  border-color: var(--borderSecondary);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  background: var(--surfacePrimary);
+  outline: none;
 }
 
 .input--block {
-  margin-bottom: 0.5em;
+  margin-bottom: 0.8em;
   display: block;
   width: 100%;
 }
 
 .input--textarea {
-  line-height: 1.15;
+  line-height: 1.5;
   font-family: monospace;
-  min-height: 10em;
+  min-height: 12em;
   resize: vertical;
+  padding: 1em 1.2em;
 }
 
 .input--red {
   background: var(--input-red) !important;
+  border-color: var(--red) !important;
 }
 
 .input--green {
   background: var(--input-green) !important;
+  border-color: var(--icon-green) !important;
 }
